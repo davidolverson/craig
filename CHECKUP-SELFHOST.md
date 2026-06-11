@@ -53,6 +53,19 @@ Film Crew takes the other, or run two recordings from ours sequentially).
 - Trim the dashboard/Patreon surface we don't use (it runs fine with the `test`
   placeholder creds; low priority).
 
+## install.config gotchas (hit during 2026-06-10 setup)
+
+- **LF endings only.** Git on Windows checks the repo out with CRLF; a CRLF
+  `install.sh`/`install.config` makes the Docker build die with
+  `./install.sh: not found` (exit 127 — shebang reads `/bin/bash\r`). This repo
+  now has `core.autocrlf false` set locally; keep it that way.
+- **Compose networking.** The example config points `DATABASE_URL` at
+  `localhost:5432` and leaves `REDIS_HOST` empty — inside the craig container
+  those must be the compose service names: `@db:5432` and `REDIS_HOST=redis`,
+  `REDIS_PORT=6379`. Otherwise prisma dies with `P1001: Can't reach database`.
+- First boot takes ~10-15 min (node toolchain + yarn workspaces build inside
+  the container before the bot logs in). Subsequent restarts are fast.
+
 ## Ops notes
 
 - Logs: `docker compose logs -f craig`
