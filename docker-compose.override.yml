@@ -1,0 +1,20 @@
+# Check Up self-host overrides — port shifts so we don't collide with the
+# Mission Control stack (3000 frontend, 5433 db, 6380 redis on this box),
+# plus a host bind for recordings so the film-room pipeline can ingest
+# directly from disk. Upstream docker-compose.yml stays untouched for
+# clean rebases against CraigChat/craig.
+services:
+  db:
+    ports: !override
+      - "5434:5432"
+  redis:
+    ports: !override
+      - "6381:6379"
+  craig:
+    ports: !override
+      - "3020:3000"   # dashboard/download UI -> http://localhost:3020
+      - "5031:5029"   # download API
+    volumes:
+      - 'craig_rec:/app/rec'
+      - './install.config:/app/install.config:ro'
+      - 'C:/Users/Mgtda/film-room-recordings:/app/rec-export'
