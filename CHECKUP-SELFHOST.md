@@ -74,6 +74,26 @@ Film Crew takes the other, or run two recordings from ours sequentially).
   downloadDomain + `/app/apps/download/.env` API_HOST) only refresh on container
   recreation — patch live with sed + `pm2 restart all` to avoid the rebuild.
 
+## Live-test findings (2026-06-11, recording ZXO4Y9BCgpiy)
+
+- **Voice receive through DAVE works** in this fork — "User davidgrinds joined
+  recording" confirmed live. Voice SEND also works (py-cord speaker bot played
+  audio that Craig recorded on its own track).
+- **Team voice channels are private.** The Film Crew bot is NOT admin (by
+  design); it needs per-channel overwrites (View/Send/Connect/Speak) on the 16
+  team rooms. Granted via the Check Up Bot REST — script pattern at
+  `C:\Users\Mgtda\tmp\fr_grant_vc_perms.py`. New franchises need the same grant.
+- **Autorecord is tier-gated.** `checkAutorecord` requires the requesting
+  user's `rewardTier` to include the `auto` feature, else it silently DELETES
+  the AutoRecord row. Self-host fix: set the requester to tier -1 (all
+  features) in OUR craig db:
+  `INSERT INTO "User" (id, "rewardTier", "tierManuallySet", "updatedAt") VALUES ('<discord id>', -1, true, now()) ON CONFLICT (id) DO UPDATE SET "rewardTier" = -1;`
+  AutoRecord rows can be inserted directly too (see same script dir); pm2
+  restart the bot afterwards — the in-memory map loads on boot.
+- Autorecord triggers ONLY on voiceChannelJoin/Leave/Switch events of non-bot
+  users — someone already in the channel when the bot boots will not trigger
+  it until they bounce.
+
 ## Ops notes
 
 - Logs: `docker compose logs -f craig`
