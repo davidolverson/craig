@@ -65,6 +65,14 @@ Film Crew takes the other, or run two recordings from ours sequentially).
   `REDIS_PORT=6379`. Otherwise prisma dies with `P1001: Can't reach database`.
 - First boot takes ~10-15 min (node toolchain + yarn workspaces build inside
   the container before the bot logs in). Subsequent restarts are fast.
+- **Download links.** The example's `API_HOMEPAGE=https://craig.chat/` makes the
+  bot DM download links that point at the REAL craig.chat (where your recordings
+  don't exist). Set `API_HOMEPAGE=http://localhost:5031/` and `API_HOST=0.0.0.0`
+  so links resolve to our instance (works on the dev box, which is where the
+  film-room ingest runs anyway). After changing install.config, the generated
+  files inside the container (`/app/apps/bot/config/default.js` downloadProtocol/
+  downloadDomain + `/app/apps/download/.env` API_HOST) only refresh on container
+  recreation — patch live with sed + `pm2 restart all` to avoid the rebuild.
 
 ## Ops notes
 
