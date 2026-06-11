@@ -5,6 +5,9 @@
 # clean rebases against CraigChat/craig.
 services:
   db:
+    # postgres 18 moved its data mount to /var/lib/postgresql which breaks the
+    # upstream compose volume path — pin 16 (matches Craig's prisma usage fine)
+    image: postgres:16
     ports: !override
       - "5434:5432"
   redis:
