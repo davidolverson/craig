@@ -14,6 +14,11 @@ services:
     ports: !override
       - "6381:6379"
   craig:
+    # bot + tasks read node-config; upstream generates redis:{} (localhost) and
+    # the docker path never starts in-container redis — point at the compose
+    # service instead (survives container recreation, unlike the sed patch)
+    environment:
+      NODE_CONFIG: '{"redis":{"host":"redis","port":6379}}'
     ports: !override
       - "3020:3000"   # dashboard/download UI -> http://localhost:3020
       - "5031:5029"   # download API
