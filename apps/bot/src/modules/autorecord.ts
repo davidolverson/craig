@@ -32,6 +32,7 @@ export default class AutorecordModule extends DexareModule<DexareClient<CraigBot
   autorecords = new Map<string, AutoRecord>();
   fetching = false;
   lastRefresh = 0;
+  recheckTimer: any = null;
 
   constructor(client: any) {
     super(client, {
@@ -48,10 +49,28 @@ export default class AutorecordModule extends DexareModule<DexareClient<CraigBot
     this.registerEvent('voiceChannelJoin', this.onVoiceChannelJoin.bind(this));
     this.registerEvent('voiceChannelLeave', this.onVoiceChannelLeave.bind(this));
     this.registerEvent('voiceChannelSwitch', this.onVoiceChannelSwitch.bind(this));
+    // Autonomous capture: autorecord normally only fires on a FRESH join, so a
+    // channel that's ALREADY occupied when it gets armed never triggers. Re-check
+    // armed channels on an interval so arming a channel (even mid-game) starts a
+    // recording within ~20s — no /join and no rejoin needed.
+    this.recheckTimer = setInterval(() => this.recheckArmed().catch(() => {}), 20000);
+    setTimeout(() => this.recheckArmed().catch(() => {}), 8000); // initial, once guilds load
   }
 
   unload() {
+    if (this.recheckTimer) clearInterval(this.recheckTimer);
     this.unregisterAllEvents();
+  }
+
+  // Re-evaluate every armed (minimum>0) autorecord against current occupancy,
+  // starting a recording for any that are occupied but not yet recording.
+  async recheckArmed() {
+    await this.fetchAll();
+    for (const [channelId, ar] of this.autorecords) {
+      if (ar.minimum > 0 && this.client.bot.guilds.has(ar.guildId)) {
+        await this.checkAutorecord(channelId, ar.guildId);
+      }
+    }
   }
 
   get recorder() {
