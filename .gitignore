@@ -56,4 +56,6 @@ apps/*/config/*.js
 !apps/*/config/_default.js
 .patreon-credentials.json
 install.config
+# Numbered per-recorder configs hold real bot tokens — never commit (keep .example tracked)
+install.config.[0-9]*
 

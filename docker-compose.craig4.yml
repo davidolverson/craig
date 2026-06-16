@@ -1,0 +1,46 @@
+# Check Up Film Crew — RECORDER #4 (isolated stack). 4th of the 4-bot expansion
+# (2 concurrent games × both teams). Bring up (after RAM + Docker mem bump +
+# install.config.4 token):  docker compose -p craig4 -f docker-compose.craig4.yml up -d
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: craig
+      POSTGRES_DB: craig
+      POSTGRES_USER: craig
+    ports:
+      - "5437:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U craig"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - 'db4_data:/var/lib/postgresql/data'
+  redis:
+    image: redis
+    restart: always
+    ports:
+      - "6384:6379"
+  craig4:
+    image: craig-craig
+    restart: always
+    environment:
+      NODE_CONFIG: '{"redis":{"host":"redis","port":6379}}'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "3023:3000"
+      - "5034:5029"
+    volumes:
+      - 'craig4_rec:/app/rec'
+      - './install.config.4:/app/install.config:ro'
+      - 'C:/Users/Mgtda/film-room-recordings:/app/rec-export'
+
+volumes:
+  db4_data:
+  craig4_rec:
