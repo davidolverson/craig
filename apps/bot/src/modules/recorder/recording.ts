@@ -655,7 +655,7 @@ export default class Recording {
       try {
         opus.decode(chunk.data);
       } catch (ex) {
-        if (!(user.id in this.usersWarned)) {
+        if (!this.usersWarned.includes(user.id)) {
           this.pushToActivity(`⚠️ User <@${user.id}> has corrupt data! I will not be able to correctly process their audio!`);
           this.usersWarned.push(user.id);
         }
